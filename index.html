@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avaliação de Performance — Zanella Wealth Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --z-dark:    #010E30;
+      --z-deep:    #00081E;
+      --z-beige:   #BEB998;
+      --z-blue:    #767B9A;
+      --z-light:   #EDEDED;
+      --z-white:   #FAFAF8;
+      --z-surface: #F4F3EF;
+      --z-border:  #E2E0D8;
+      --z-muted:   #8A887C;
+      --z-text:    #1A1A2E;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 3px rgba(1,14,48,0.06);
+      --shadow-md: 0 4px 16px rgba(1,14,48,0.08);
+      --shadow-lg: 0 12px 40px rgba(1,14,48,0.12);
+      --transition: 0.18s ease;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--z-surface);
+      color: var(--z-text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--z-dark);
+      padding: 0 2rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+
+    .topbar-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--z-beige);
+      letter-spacing: 0.04em;
+    }
+
+    .topbar-cycle {
+      font-size: 11px;
+      color: var(--z-blue);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ── PAGE ── */
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      margin-bottom: 2.5rem;
+    }
+
+    .page-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--z-muted);
+      margin-bottom: 8px;
+    }
+
+    .page-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 34px;
+      font-weight: 600;
+      color: var(--z-dark);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--z-muted);
+    }
+
+    /* ── MODE SELECTOR ── */
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 2rem;
+    }
+
+    .mode-card {
+      background: var(--z-white);
+      border: 1.5px solid var(--z-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--z-beige);
+      transform: scaleX(0);
+      transition: transform var(--transition);
+    }
+
+    .mode-card:hover {
+      border-color: var(--z-beige);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .mode-card:hover::before { transform: scaleX(1); }
+
+    .mode-card.active-auto   { border-color: var(--z-blue);  background: #F0F0F8; }
+    .mode-card.active-pares  { border-color: #1D9E75;        background: #F0FAF6; }
+    .mode-card.active-gestor { border-color: var(--z-dark);  background: var(--z-dark); }
+    .mode-card.active-auto::before   { background: var(--z-blue);  transform: scaleX(1); }
+    .mode-card.active-pares::before  { background: #1D9E75;        transform: scaleX(1); }
+    .mode-card.active-gestor::before { background: var(--z-beige); transform: scaleX(1); }
+
+    .mode-icon { font-size: 22px; margin-bottom: 10px; display: block; }
+    .mode-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--z-text);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .mode-card.active-gestor .mode-name { color: var(--z-beige); }
+    .mode-desc {
+      font-size: 11px;
+      color: var(--z-muted);
+      line-height: 1.45;
+      display: block;
+    }
+    .mode-card.active-gestor .mode-desc { color: var(--z-blue); }
+
+    /* ── MODE BADGE ── */
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 2rem;
+    }
+    .badge-auto   { background: #EEEEF8; color: #3C3489; border: 1px solid #7F77DD; }
+    .badge-pares  { background: #E1F5EE; color: #085041; border: 1px solid #1D9E75; }
+    .badge-gestor { background: var(--z-dark); color: var(--z-beige); border: 1px solid #333; }
+
+    /* ── CARD / SECTION ── */
+    .card {
+      background: var(--z-white);
+      border: 1px solid var(--z-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 22px;
+      background: var(--z-surface);
+      border-bottom: 1px solid var(--z-border);
+    }
+
+    .card-icon {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 500; flex-shrink: 0;
+    }
+    .icon-qual  { background: var(--z-dark);  color: var(--z-beige); }
+    .icon-num   { background: var(--z-beige); color: var(--z-dark);  }
+    .icon-gest  { background: var(--z-blue);  color: #fff; }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--z-text);
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--z-muted);
+      margin-left: auto;
+    }
+
+    /* ── META FIELDS ── */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 1.25rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--z-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      border: 1px solid var(--z-border);
+      border-radius: var(--radius-md);
+      background: var(--z-white);
+      color: var(--z-text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--z-beige);
+      box-shadow: 0 0 0 3px rgba(190,185,152,0.15);
+    }
+
+    /* ── ANON ROW ── */
+    .anon-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      background: #F0FAF6;
+      border-bottom: 1px solid #9FE1CB;
+    }
+
+    .anon-banner label {
+      font-size: 13px;
+      color: #085041;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── CRITERIA ROWS ── */
+    .criteria-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 15px 22px;
+      border-bottom: 1px solid var(--z-border);
+      transition: background var(--transition);
+    }
+
+    .criteria-row:last-child { border-bottom: none; }
+    .criteria-row:hover { background: var(--z-surface); }
+
+    .criteria-info { flex: 1; min-width: 0; }
+
+    .criteria-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--z-text);
+      margin-bottom: 2px;
+    }
+
+    .criteria-desc {
+      font-size: 12px;
+      color: var(--z-muted);
+      line-height: 1.4;
+    }
+
+    /* ── SCORE BUTTONS ── */
+    .score-group { display: flex; gap: 5px; flex-shrink: 0; }
+
+    .score-btn {
+      width: 38px; height: 38px;
+      border: 1px solid var(--z-border);
+      border-radius: var(--radius-md);
+      background: var(--z-white);
+      color: var(--z-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .score-btn:hover { border-color: var(--z-beige); color: var(--z-text); transform: scale(1.05); }
+    .score-btn.s0 { background: #FDECEC; border-color: #E24B4A; color: #7A1F1F; }
+    .score-btn.s1 { background: #FEF3E2; border-color: #D4860A; color: #6B3D00; }
+    .score-btn.s2 { background: #FFFBEA; border-color: #C9A820; color: #5A4A00; }
+    .score-btn.s3 { background: #EEF9E6; border-color: #5A9E22; color: #2A5000; }
+    .score-btn.s4 { background: #E2F7F0; border-color: #1D9E75; color: #054030; }
+    .score-btn.s5 { background: var(--z-dark); border-color: var(--z-dark); color: var(--z-beige); }
+
+    /* ── NUMERIC ROW ── */
+    .numeric-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 22px;
+      border-bottom: 1px solid var(--z-border);
+      transition: background var(--transition);
+    }
+
+    .numeric-row:last-child { border-bottom: none; }
+    .numeric-row:hover { background: var(--z-surface); }
+
+    .num-input {
+      width: 170px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      border: 1px solid var(--z-border);
+      border-radius: var(--radius-md);
+      background: var(--z-white);
+      color: var(--z-text);
+      text-align: right;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .num-input:focus { border-color: var(--z-beige); }
+    .num-input.narrow { width: 100px; }
+
+    /* ── TOGGLE BUTTONS ── */
+    .toggle-group { display: flex; gap: 5px; }
+
+    .tgl-btn {
+      padding: 7px 10px;
+      border: 1px solid var(--z-border);
+      border-radius: var(--radius-md);
+      background: var(--z-white);
+      color: var(--z-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: 'DM Sans', sans-serif;
+      white-space: nowrap;
+    }
+
+    .tgl-btn:hover { border-color: var(--z-beige); color: var(--z-text); }
+    .tgl-btn.t-sim       { background: #EAF3DE; border-color: #639922; color: #173404; }
+    .tgl-btn.t-parcial   { background: #FEF3E2; border-color: #BA7517; color: #412402; }
+    .tgl-btn.t-pouco     { background: #FFFBEA; border-color: #C9A820; color: #5A4A00; }
+    .tgl-btn.t-nao       { background: #FDECEC; border-color: #E24B4A; color: #501313; }
+
+    /* ── RECOMMENDATION ── */
+    .rec-section { padding: 16px 22px; border-bottom: 1px solid var(--z-border); }
+    .rec-section:last-child { border-bottom: none; }
+
+    .rec-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .rec-btn {
+      padding: 8px 18px;
+      border: 1px solid var(--z-border);
+      border-radius: 99px;
+      background: var(--z-white);
+      color: var(--z-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .rec-btn:hover { border-color: var(--z-blue); color: var(--z-text); }
+    .rec-btn.r-promocao      { background: var(--z-dark); border-color: var(--z-dark); color: var(--z-beige); }
+    .rec-btn.r-manutencao    { background: #E6F1FB; border-color: #378ADD; color: #042C53; }
+    .rec-btn.r-desenvolvimento { background: #FEF3E2; border-color: #BA7517; color: #412402; }
+    .rec-btn.r-desligamento  { background: #FDECEC; border-color: #E24B4A; color: #501313; }
+
+    /* ── RESULT BLOCK ── */
+    .result-block {
+      background: var(--z-white);
+      border: 1px solid var(--z-border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .result-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--z-muted);
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 1.5rem; }
+
+    .result-card {
+      background: var(--z-surface);
+      border: 1px solid var(--z-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .result-card-label { font-size: 11px; color: var(--z-muted); margin-bottom: 6px; }
+    .result-card-value { font-size: 26px; font-weight: 500; color: var(--z-text); line-height: 1; }
+    .result-card-max   { font-size: 13px; color: var(--z-muted); }
+
+    .progress-track {
+      height: 5px;
+      background: var(--z-border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--z-dark);
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .classification-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 20px;
+      border-radius: var(--radius-lg);
+      font-size: 14px;
+      font-weight: 500;
+      margin-top: 6px;
+    }
+
+    .cl-excelente { background: var(--z-dark); color: var(--z-beige); }
+    .cl-superou   { background: #EAF3DE; color: #173404; border: 1px solid #639922; }
+    .cl-atingiu   { background: #E6F1FB; color: #042C53; border: 1px solid #378ADD; }
+    .cl-parcial   { background: #FEF3E2; color: #412402; border: 1px solid #BA7517; }
+    .cl-nao       { background: #FDECEC; color: #501313; border: 1px solid #E24B4A; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1rem; }
+    .legend-item {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-weight: 500;
+    }
+
+    /* ── TEXT BLOCKS ── */
+    .text-block {
+      background: var(--z-white);
+      border: 1px solid var(--z-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .text-block label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--z-muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .text-block textarea {
+      width: 100%;
+      min-height: 84px;
+      resize: vertical;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.55;
+      border: 1px solid var(--z-border);
+      border-radius: var(--radius-md);
+      background: var(--z-surface);
+      color: var(--z-text);
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .text-block textarea:focus { border-color: var(--z-beige); background: var(--z-white); }
+
+    /* ── SURPRESA BLOCK ── */
+    .surpresa-block {
+      background: var(--z-white);
+      border: 1.5px solid var(--z-beige);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .surpresa-block::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: var(--z-beige);
+    }
+
+    .surpresa-block .surpresa-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8A7A5A;
+      font-weight: 500;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .surpresa-block .surpresa-sub {
+      font-size: 12px;
+      color: var(--z-muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .surpresa-block textarea {
+      width: 100%;
+      min-height: 84px;
+      resize: vertical;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.55;
+      border: 1px solid var(--z-border);
+      border-radius: var(--radius-md);
+      background: var(--z-surface);
+      color: var(--z-text);
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .surpresa-block textarea:focus { border-color: var(--z-beige); background: var(--z-white); }
+
+    /* ── ACTION ROW ── */
+    .action-row {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 0.5rem;
+    }
+
+    .btn-ghost {
+      padding: 11px 22px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      border: 1px solid var(--z-border);
+      border-radius: var(--radius-md);
+      background: var(--z-white);
+      color: var(--z-text);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-ghost:hover { background: var(--z-surface); border-color: var(--z-muted); }
+
+    .btn-primary {
+      padding: 11px 28px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--z-dark);
+      color: var(--z-beige);
+      cursor: pointer;
+      transition: all var(--transition);
+      letter-spacing: 0.02em;
+    }
+
+    .btn-primary:hover { background: #021840; box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── SUCCESS SCREEN ── */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .success-icon {
+      width: 72px; height: 72px;
+      background: var(--z-dark);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 28px;
+    }
+
+    .success-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--z-dark);
+      margin-bottom: 8px;
+    }
+
+    .success-sub { font-size: 15px; color: var(--z-muted); margin-bottom: 2rem; }
+
+    .success-detail {
+      background: var(--z-white);
+      border: 1px solid var(--z-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      max-width: 420px;
+      margin: 0 auto 2rem;
+      text-align: left;
+    }
+
+    .success-detail p { font-size: 13px; color: var(--z-muted); margin-bottom: 4px; }
+    .success-detail strong { color: var(--z-text); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      background: var(--z-dark);
+      color: var(--z-beige);
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+      z-index: 999;
+      max-width: 320px;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── UTIL ── */
+    .hidden { display: none !important; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-in { animation: fadeUp 0.35s ease forwards; }
+
+    @media (max-width: 640px) {
+      .mode-selector { grid-template-columns: 1fr; }
+      .meta-grid { grid-template-columns: 1fr 1fr; }
+      .result-grid { grid-template-columns: 1fr; }
+      .criteria-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .score-group { flex-wrap: wrap; }
+      .numeric-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .num-input, .num-input.narrow { width: 100%; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <span class="topbar-brand">Zanella Wealth Management</span>
+    <span class="topbar-cycle">Ciclo 1º Semestre 2026</span>
+  </div>
+
+  <div class="page">
+
+    <!-- SUCCESS -->
+    <div class="success-screen" id="success-screen">
+      <div class="success-icon">✓</div>
+      <div class="success-title">Avaliação enviada</div>
+      <div class="success-sub">Sua resposta foi registrada com sucesso.</div>
+      <div class="success-detail" id="success-detail"></div>
+      <button class="btn-primary" onclick="resetAll()">Preencher nova avaliação</button>
+    </div>
+
+    <!-- FORM -->
+    <div id="form-container">
+      <div class="page-header">
+        <div class="page-eyebrow">Performance · 2026</div>
+        <div class="page-title">Avaliação de Performance<br>Profissional</div>
+        <div class="page-subtitle">Selecione o tipo de avaliação para começar</div>
+      </div>
+
+      <!-- MODE SELECTOR -->
+      <div class="mode-selector">
+        <div class="mode-card" id="card-auto" onclick="setMode('auto')">
+          <span class="mode-icon">🪞</span>
+          <span class="mode-name">Autoavaliação</span>
+          <span class="mode-desc">O próprio profissional avalia seu desempenho no período</span>
+        </div>
+        <div class="mode-card" id="card-pares" onclick="setMode('pares')">
+          <span class="mode-icon">👥</span>
+          <span class="mode-name">Avaliação de pares</span>
+          <span class="mode-desc">Colegas avaliam colaboração, postura e presença no time</span>
+        </div>
+        <div class="mode-card" id="card-gestor" onclick="setMode('gestor')">
+          <span class="mode-icon">🎯</span>
+          <span class="mode-name">Avaliação do gestor</span>
+          <span class="mode-desc">Visão completa com indicadores e recomendação de carreira</span>
+        </div>
+      </div>
+
+      <!-- BODY (hidden until mode selected) -->
+      <div id="form-body" class="hidden">
+
+        <div id="mode-badge-wrap"></div>
+
+        <!-- SCALE GUIDE -->
+        <div id="scale-guide" style="background:var(--z-white);border:1px solid var(--z-border);border-radius:var(--radius-lg);padding:1rem 1.5rem;margin-bottom:1.25rem;box-shadow:var(--shadow-sm);">
+          <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--z-muted);font-weight:500;margin-bottom:10px;">Guia da escala de notas — 1 a 5</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;background:#FDECEC;border:1px solid #E24B4A;border-radius:var(--radius-md);padding:7px 12px;flex:1;min-width:140px;">
+              <span style="width:26px;height:26px;background:#E24B4A;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:#fff;flex-shrink:0;">1</span>
+              <span style="font-size:12px;color:#7A1F1F;line-height:1.3;">Muito abaixo do esperado</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;background:#FEF3E2;border:1px solid #D4860A;border-radius:var(--radius-md);padding:7px 12px;flex:1;min-width:140px;">
+              <span style="width:26px;height:26px;background:#D4860A;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:#fff;flex-shrink:0;">2</span>
+              <span style="font-size:12px;color:#6B3D00;line-height:1.3;">Abaixo do esperado</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;background:#FFFBEA;border:1px solid #C9A820;border-radius:var(--radius-md);padding:7px 12px;flex:1;min-width:140px;">
+              <span style="width:26px;height:26px;background:#C9A820;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:#fff;flex-shrink:0;">3</span>
+              <span style="font-size:12px;color:#5A4A00;line-height:1.3;">Dentro do esperado</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;background:#EEF9E6;border:1px solid #5A9E22;border-radius:var(--radius-md);padding:7px 12px;flex:1;min-width:140px;">
+              <span style="width:26px;height:26px;background:#5A9E22;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:#fff;flex-shrink:0;">4</span>
+              <span style="font-size:12px;color:#2A5000;line-height:1.3;">Acima do esperado</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;background:#010E30;border:1px solid #010E30;border-radius:var(--radius-md);padding:7px 12px;flex:1;min-width:140px;">
+              <span style="width:26px;height:26px;background:#BEB998;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:#010E30;flex-shrink:0;">5</span>
+              <span style="font-size:12px;color:#BEB998;line-height:1.3;">Excelência — referência para a equipe</span>
+            </div>
+          </div>
+        </div>
+        <!-- NPS — autoavaliação only -->
+        <div class="auto-only hidden" id="card-nps" style="background:var(--z-dark);border-radius:var(--radius-lg);padding:1.5rem 1.75rem;margin-bottom:1.25rem;box-shadow:var(--shadow-md);">
+          <div style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--z-beige);font-weight:500;margin-bottom:6px;">NPS interno</div>
+          <div style="font-size:17px;font-family:'Cormorant Garamond',serif;font-weight:600;color:#fff;margin-bottom:4px;">Quanto você recomendaria a Zanella como lugar para trabalhar?</div>
+          <div style="font-size:12px;color:var(--z-blue);margin-bottom:1.25rem;">De 0 (não recomendaria) a 10 (recomendaria com certeza)</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;" id="nps-group"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;">
+            <span style="font-size:11px;color:var(--z-blue);">Jamais recomendaria</span>
+            <span style="font-size:11px;color:var(--z-blue);">Recomendaria com certeza</span>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="field">
+            <label id="lbl-avaliado">Profissional avaliado</label>
+            <input type="text" id="f-nome" placeholder="Nome completo" />
+          </div>
+          <div class="field">
+            <label>Função / Cargo</label>
+            <input type="text" id="f-cargo" placeholder="Ex: Consultor" />
+          </div>
+          <div class="field" id="field-avaliador">
+            <label id="lbl-avaliador">Avaliador</label>
+            <input type="text" id="f-avaliador" placeholder="Nome do responsável" />
+          </div>
+        </div>
+
+        <!-- ANON (pares only) -->
+        <div class="card hidden" id="anon-card">
+          <div class="anon-banner">
+            <label>
+              <input type="checkbox" id="anon-check" onchange="toggleAnon()" />
+              Manter avaliação anônima — meu nome não será revelado ao avaliado
+            </label>
+          </div>
+        </div>
+
+        <!-- QUALITATIVE -->
+        <div class="card" id="card-qual">
+          <div class="card-header">
+            <div class="card-icon icon-qual">Q</div>
+            <span class="card-title" id="qual-title">Competências qualitativas</span>
+            <span class="card-subtitle" id="qual-scale-label">Nota 1 a 5</span>
+          </div>
+          <div class="criteria-row">
+            <div class="criteria-info">
+              <div class="criteria-name" id="lbl-tecnico">Conhecimento técnico</div>
+              <div class="criteria-desc">Domínio de produtos, mercados, regulação e instrumentos financeiros</div>
+            </div>
+            <div class="score-group" id="sg-tecnico"></div>
+          </div>
+          <div class="criteria-row auto-only hidden" style="background:var(--z-surface);">
+            <div class="criteria-info" style="padding-left:16px;border-left:3px solid var(--z-beige);">
+              <div class="criteria-name" style="font-size:13px;color:var(--z-blue);">Esforço técnico</div>
+              <div class="criteria-desc">O quanto estou me esforçando para evoluir neste tema</div>
+            </div>
+            <div class="score-group" id="sg-esf-tecnico"></div>
+          </div>
+          <div class="criteria-row">
+            <div class="criteria-info">
+              <div class="criteria-name" id="lbl-colaboracao">Colaboração</div>
+              <div class="criteria-desc">Trabalho em equipe, compartilhamento de conhecimento e suporte a colegas</div>
+            </div>
+            <div class="score-group" id="sg-colaboracao"></div>
+          </div>
+          <div class="criteria-row">
+            <div class="criteria-info">
+              <div class="criteria-name" id="lbl-organizacao">Organização</div>
+              <div class="criteria-desc">Gestão de tempo, prioridades, documentação e processos internos</div>
+            </div>
+            <div class="score-group" id="sg-organizacao"></div>
+          </div>
+          <div class="criteria-row auto-only hidden" style="background:var(--z-surface);">
+            <div class="criteria-info" style="padding-left:16px;border-left:3px solid var(--z-beige);">
+              <div class="criteria-name" style="font-size:13px;color:var(--z-blue);">Esforço organização</div>
+              <div class="criteria-desc">O quanto estou me esforçando para melhorar minha organização</div>
+            </div>
+            <div class="score-group" id="sg-esf-organizacao"></div>
+          </div>
+          <div class="criteria-row">
+            <div class="criteria-info">
+              <div class="criteria-name" id="lbl-executabilidade">Executabilidade</div>
+              <div class="criteria-desc">Capacidade de entregar com autonomia, qualidade e prazo adequados</div>
+            </div>
+            <div class="score-group" id="sg-executabilidade"></div>
+          </div>
+          <div class="criteria-row">
+            <div class="criteria-info">
+              <div class="criteria-name" id="lbl-comercial">Habilidades comerciais</div>
+              <div class="criteria-desc">Prospecção, negociação, relacionamento com clientes e geração de oportunidades</div>
+            </div>
+            <div class="score-group" id="sg-comercial"></div>
+          </div>
+          <div class="criteria-row auto-only hidden" style="background:var(--z-surface);">
+            <div class="criteria-info" style="padding-left:16px;border-left:3px solid var(--z-beige);">
+              <div class="criteria-name" style="font-size:13px;color:var(--z-blue);">Esforço comercial</div>
+              <div class="criteria-desc">O quanto estou me esforçando para evoluir comercialmente</div>
+            </div>
+            <div class="score-group" id="sg-esf-comercial"></div>
+          </div>
+          <div class="criteria-row">
+            <div class="criteria-info">
+              <div class="criteria-name" id="lbl-brilho">Brilho no olhar</div>
+              <div class="criteria-desc" id="desc-brilho">Engajamento, iniciativa, paixão pelo trabalho e vontade genuína de crescer</div>
+            </div>
+            <div class="score-group" id="sg-brilho"></div>
+          </div>
+        </div>
+
+        <!-- NUMERIC (auto + gestor) -->
+        <div class="card hidden" id="card-num">
+          <div class="card-header">
+            <div class="card-icon icon-num">N</div>
+            <span class="card-title">Indicadores numéricos</span>
+            <span class="card-subtitle">Valores do período</span>
+          </div>
+          <div class="numeric-row">
+            <div class="criteria-info">
+              <div class="criteria-name">Volume AuM</div>
+              <div class="criteria-desc">Total de ativos sob custódia (R$)</div>
+            </div>
+            <input class="num-input" type="text" id="n-aum" placeholder="R$ 0,00" oninput="fmtBRL(this)" />
+          </div>
+          <div class="numeric-row">
+            <div class="criteria-info">
+              <div class="criteria-name">Crescimento AuM — últimos 6 meses</div>
+              <div class="criteria-desc">Variação percentual no período</div>
+            </div>
+            <input class="num-input narrow" type="text" id="n-crescaum" placeholder="0,00%" oninput="fmtPct(this)" />
+          </div>
+          <div class="numeric-row">
+            <div class="criteria-info">
+              <div class="criteria-name">Receita bruta média — últimos 6 meses</div>
+              <div class="criteria-desc">Média mensal de receita bruta (R$)</div>
+            </div>
+            <input class="num-input" type="text" id="n-receita" placeholder="R$ 0,00" oninput="fmtBRL(this)" />
+          </div>
+          <div class="numeric-row">
+            <div class="criteria-info">
+              <div class="criteria-name">Crescimento receita</div>
+              <div class="criteria-desc">Variação percentual da receita</div>
+            </div>
+            <input class="num-input narrow" type="text" id="n-crescrec" placeholder="0,00%" oninput="fmtPct(this)" />
+          </div>
+          <div class="numeric-row">
+            <div class="criteria-info">
+              <div class="criteria-name">Novos contratos / clientes — últimos 6 meses</div>
+              <div class="criteria-desc">Quantidade de novos clientes captados</div>
+            </div>
+            <input class="num-input narrow" type="number" id="n-novos" placeholder="0" min="0" />
+          </div>
+          <div class="numeric-row">
+            <div class="criteria-info">
+              <div class="criteria-name">Perdas de clientes</div>
+              <div class="criteria-desc">Clientes encerrados no período</div>
+            </div>
+            <input class="num-input narrow" type="number" id="n-perdas" placeholder="0" min="0" />
+          </div>
+          <div class="numeric-row">
+            <div class="criteria-info">
+              <div class="criteria-name">Uso de CRM</div>
+              <div class="criteria-desc">Manteve registros e follow-ups atualizados?</div>
+            </div>
+            <div class="toggle-group">
+              <div class="tgl-btn" id="crm-sim"     onclick="setTgl('crm','sim')">Sim</div>
+              <div class="tgl-btn" id="crm-parcial" onclick="setTgl('crm','parcial')">Parcial</div>
+              <div class="tgl-btn" id="crm-nao"     onclick="setTgl('crm','nao')">Não</div>
+            </div>
+          </div>
+          <div class="numeric-row">
+            <div class="criteria-info">
+              <div class="criteria-name">Participou de treinamentos e reuniões</div>
+              <div class="criteria-desc">Engajamento com capacitações e reuniões de equipe</div>
+            </div>
+            <div class="toggle-group">
+              <div class="tgl-btn" id="trein-sim"     onclick="setTgl('trein','sim')">Sim</div>
+              <div class="tgl-btn" id="trein-parcial" onclick="setTgl('trein','parcial')">Parcialmente</div>
+              <div class="tgl-btn" id="trein-pouco"   onclick="setTgl('trein','pouco')">Pouco</div>
+              <div class="tgl-btn" id="trein-nao"     onclick="setTgl('trein','nao')">Não</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECOMMENDATION (gestor only) -->
+        <div class="card hidden" id="card-rec">
+          <div class="card-header">
+            <div class="card-icon icon-gest">G</div>
+            <span class="card-title">Recomendação de carreira</span>
+            <span class="card-subtitle">Exclusivo do gestor</span>
+          </div>
+          <div class="rec-section">
+            <div class="criteria-name">Recomendação para o próximo ciclo</div>
+            <div class="criteria-desc">Qual ação de carreira você recomenda para este profissional?</div>
+            <div class="rec-options">
+              <div class="rec-btn" id="rec-promocao"       onclick="setRec('promocao')">Promoção</div>
+              <div class="rec-btn" id="rec-manutencao"     onclick="setRec('manutencao')">Manutenção de cargo</div>
+              <div class="rec-btn" id="rec-desenvolvimento" onclick="setRec('desenvolvimento')">Plano de desenvolvimento</div>
+              <div class="rec-btn" id="rec-desligamento"   onclick="setRec('desligamento')">Desligamento</div>
+            </div>
+          </div>
+          <div class="rec-section">
+            <div class="criteria-name" style="margin-bottom:8px;">Justificativa</div>
+            <textarea id="rec-just" style="width:100%;min-height:60px;resize:vertical;padding:10px 12px;font-size:14px;font-family:'DM Sans',sans-serif;border:1px solid var(--z-border);border-radius:var(--radius-md);background:var(--z-surface);color:var(--z-text);outline:none;line-height:1.5;" placeholder="Descreva os fatores que embasam esta recomendação..."></textarea>
+          </div>
+        </div>
+
+        <!-- RESULT -->
+        <div class="result-block" id="result-block">
+          <div class="result-label">Resultado consolidado</div>
+          <div class="result-grid">
+            <div class="result-card">
+              <div class="result-card-label">Pontuação qualitativa</div>
+              <div><span class="result-card-value" id="r-score">—</span><span class="result-card-max"> / 30</span></div>
+              <div class="progress-track"><div class="progress-fill" id="r-bar" style="width:0%"></div></div>
+            </div>
+            <div class="result-card">
+              <div class="result-card-label">Classificação final</div>
+              <div id="r-badge"><span style="font-size:13px;color:var(--z-muted)">Preencha as notas para ver o resultado</span></div>
+            </div>
+          </div>
+          <div class="legend">
+            <span class="legend-item cl-excelente">Excelente · 90–100%</span>
+            <span class="legend-item cl-superou">Superou · 75–89%</span>
+            <span class="legend-item cl-atingiu">Atingiu · 60–74%</span>
+            <span class="legend-item cl-parcial">Atingiu parcialmente · 40–59%</span>
+            <span class="legend-item cl-nao">Não atingiu · 0–39%</span>
+          </div>
+        </div>
+
+        <!-- TEXT BLOCKS -->
+        <div class="text-block">
+          <label id="lbl-destaque">Pontos de destaque</label>
+          <textarea id="txt-destaque" placeholder="Descreva realizações notáveis, comportamentos exemplares ou momentos de superação..."></textarea>
+        </div>
+
+        <div class="text-block" id="bloco-dev">
+          <label id="lbl-dev">Pontos de desenvolvimento</label>
+          <textarea id="txt-dev" placeholder="Indique áreas prioritárias para crescimento, comportamentos a corrigir ou metas de curto prazo..."></textarea>
+        </div>
+
+        <div class="text-block" id="bloco-plano">
+          <label>Plano de ação</label>
+          <textarea id="txt-plano" placeholder="Defina ações concretas, prazos e responsáveis para o próximo ciclo..." style="min-height:64px;"></textarea>
+        </div>
+
+        <div class="surpresa-block">
+          <span class="surpresa-label">Surpresa positiva</span>
+          <span class="surpresa-sub">Algo que o profissional fez que não estava no radar de nenhum critério anterior</span>
+          <textarea id="txt-surpresa" placeholder="Descreva uma iniciativa, atitude ou entrega inesperada que chamou atenção positivamente no período..."></textarea>
+        </div>
+
+        <!-- BLOCO SÓCIO — autoavaliação only -->
+        <div class="card auto-only hidden" id="card-socio">
+          <div class="card-header">
+            <div class="card-icon" style="background:#BEB998;color:#010E30;">S</div>
+            <span class="card-title">Aspiração de carreira</span>
+            <span class="card-subtitle">Somente autoavaliação</span>
+          </div>
+          <div class="numeric-row">
+            <div class="criteria-info">
+              <div class="criteria-name">Tem o desejo de ser sócio?</div>
+              <div class="criteria-desc">Sua aspiração de carreira de longo prazo dentro da Zanella</div>
+            </div>
+            <div class="toggle-group">
+              <div class="tgl-btn" id="socio-desejo-sim" onclick="setTgl('socio-desejo','sim')">Sim</div>
+              <div class="tgl-btn" id="socio-desejo-nao" onclick="setTgl('socio-desejo','nao')">Não</div>
+            </div>
+          </div>
+          <div class="numeric-row">
+            <div class="criteria-info">
+              <div class="criteria-name">Sabe o que precisa para ser sócio?</div>
+              <div class="criteria-desc">Conhecimento claro dos critérios e expectativas para a sociedade</div>
+            </div>
+            <div class="toggle-group">
+              <div class="tgl-btn" id="socio-sabe-sim" onclick="setTgl('socio-sabe','sim')">Sim</div>
+              <div class="tgl-btn" id="socio-sabe-nao" onclick="setTgl('socio-sabe','nao')">Não</div>
+            </div>
+          </div>
+          <div class="criteria-row" style="border-bottom:none;">
+            <div class="criteria-info">
+              <div class="criteria-name">Acredita que está no caminho e executando o que se espera para ser sócio</div>
+              <div class="criteria-desc">Sua percepção sobre o alinhamento entre sua atuação atual e o que é esperado</div>
+            </div>
+            <div class="score-group" id="sg-socio-caminho"></div>
+          </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="action-row">
+          <button class="btn-ghost" onclick="resetForm()">Limpar</button>
+          <button class="btn-primary" id="btn-submit" onclick="submitForm()">Enviar avaliação →</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ─── CONFIG ───────────────────────────────────────────────────────
+    const APPS_SCRIPT_URL = 'SUA_URL_APPS_SCRIPT_AQUI';
+    // ──────────────────────────────────────────────────────────────────
+
+    const qualKeys   = ['tecnico','colaboracao','organizacao','executabilidade','comercial','brilho'];
+    const esforcoKeys = ['esf-tecnico','esf-organizacao','esf-comercial'];
+    const socioKey   = 'socio-caminho';
+    const scores     = {};
+    const toggles    = { crm: null, trein: null, 'socio-desejo': null, 'socio-sabe': null };
+    let   recVal     = null;
+    let   npsVal     = null;
+    let   mode       = null;
+
+    // Build score buttons — qualKeys: 1 to 5
+    qualKeys.forEach(key => {
+      const wrap = document.getElementById('sg-' + key);
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.createElement('button');
+        btn.className   = 'score-btn';
+        btn.textContent = i;
+        btn.onclick     = () => setScore(key, i);
+        wrap.appendChild(btn);
+      }
+    });
+
+    // Build score buttons — esforco: 1 to 5
+    esforcoKeys.forEach(key => {
+      const wrap = document.getElementById('sg-' + key);
+      if (!wrap) return;
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.createElement('button');
+        btn.className   = 'score-btn';
+        btn.textContent = i;
+        btn.onclick     = () => setScore(key, i);
+        wrap.appendChild(btn);
+      }
+    });
+
+    // Build score buttons — socio caminho: 1 to 5
+    (function() {
+      const wrap = document.getElementById('sg-' + socioKey);
+      if (!wrap) return;
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.createElement('button');
+        btn.className   = 'score-btn';
+        btn.textContent = i;
+        btn.onclick     = () => setScore(socioKey, i);
+        wrap.appendChild(btn);
+      }
+    })();
+
+    // Build NPS buttons — 0 to 10
+    (function() {
+      const wrap = document.getElementById('nps-group');
+      if (!wrap) return;
+      for (let i = 0; i <= 10; i++) {
+        const btn = document.createElement('button');
+        btn.className   = 'score-btn';
+        btn.textContent = i;
+        btn.style.cssText = 'background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15);color:#BEB998;min-width:38px;';
+        btn.onclick = () => setNPS(i);
+        btn.id = 'nps-' + i;
+        wrap.appendChild(btn);
+      }
+    })();
+    const modes = {
+      auto: {
+        badge:       '<span class="mode-badge badge-auto">🪞 Autoavaliação</span>',
+        cardClass:   'active-auto',
+        lblAvaliado: 'Seu nome',
+        showAvaliador: false,
+        showAnon:    false,
+        showNum:     true,
+        showRec:     false,
+        showPlano:   true,
+        showResult:  false,
+        showAutoOnly: true,
+        scaleLabel:  'Nota 1 a 5',
+        lblTecnico:        'Conhecimento técnico — como me avalio',
+        lblColaboracao:    'Colaboração — como me vejo no time',
+        lblOrganizacao:    'Organização — minha autopercepção',
+        lblExecutabilidade:'Executabilidade — como entrego',
+        lblComercial:      'Habilidades comerciais — minha visão',
+        lblBrilho:         'Brilho no olhar — quão feliz estou',
+        descBrilho:        'Minha felicidade, engajamento e satisfação genuína com o trabalho',
+        lblDestaque:       'O que me orgulho de ter feito neste ciclo',
+        lblDev:            'O que reconheço que preciso melhorar',
+      },
+      pares: {
+        badge:       '<span class="mode-badge badge-pares">👥 Avaliação de pares</span>',
+        cardClass:   'active-pares',
+        lblAvaliado: 'Profissional avaliado',
+        showAvaliador: true,
+        lblAvaliador:  'Seu nome',
+        showAnon:    false,
+        showNum:     false,
+        showRec:     false,
+        showPlano:   false,
+        showResult:  false,
+        showAutoOnly: false,
+        scaleLabel:  'Nota 1 a 5',
+        lblTecnico:        'Conhecimento técnico — percepção do colega',
+        lblColaboracao:    'Colaboração — como esse colega atua no time',
+        lblOrganizacao:    'Organização — o que observo no dia a dia',
+        lblExecutabilidade:'Executabilidade — como entrega na minha visão',
+        lblComercial:      'Habilidades comerciais — o que observo',
+        lblBrilho:         'Brilho no olhar — como vejo o engajamento dele',
+        descBrilho:        'Engajamento, iniciativa, paixão pelo trabalho e vontade genuína de crescer',
+        lblDestaque:       'Comportamento que mais me impressionou positivamente',
+        lblDev:            'Ponto que, na minha visão, pode melhorar',
+      },
+      gestor: {
+        badge:       '<span class="mode-badge badge-gestor">🎯 Avaliação do gestor</span>',
+        cardClass:   'active-gestor',
+        lblAvaliado: 'Profissional avaliado',
+        showAvaliador: true,
+        lblAvaliador:  'Gestor responsável',
+        showAnon:    false,
+        showNum:     true,
+        showRec:     true,
+        showPlano:   true,
+        showResult:  true,
+        showAutoOnly: false,
+        scaleLabel:  'Nota 1 a 5',
+        lblTecnico:        'Conhecimento técnico',
+        lblColaboracao:    'Colaboração',
+        lblOrganizacao:    'Organização',
+        lblExecutabilidade:'Executabilidade',
+        lblComercial:      'Habilidades comerciais',
+        lblBrilho:         'Brilho no olhar',
+        descBrilho:        'Engajamento, iniciativa, paixão pelo trabalho e vontade genuína de crescer',
+        lblDestaque:       'Pontos de destaque',
+        lblDev:            'Pontos de desenvolvimento',
+      }
+    };
+
+    function setMode(m) {
+      mode = m;
+      const cfg = modes[m];
+
+      ['auto','pares','gestor'].forEach(k => {
+        document.getElementById('card-' + k).className = 'mode-card' + (k === m ? ' ' + modes[k].cardClass : '');
+      });
+
+      document.getElementById('mode-badge-wrap').innerHTML = cfg.badge;
+
+      const body = document.getElementById('form-body');
+      body.classList.remove('hidden');
+      body.classList.add('animate-in');
+
+      // Scale label
+      document.getElementById('qual-scale-label').textContent = cfg.scaleLabel;
+
+      // Meta
+      document.getElementById('lbl-avaliado').textContent = cfg.lblAvaliado;
+      const fa = document.getElementById('field-avaliador');
+      if (cfg.showAvaliador) {
+        fa.classList.remove('hidden');
+        document.getElementById('lbl-avaliador').textContent = cfg.lblAvaliador || 'Avaliador';
+      } else { fa.classList.add('hidden'); }
+
+      // Anon
+      cfg.showAnon
+        ? document.getElementById('anon-card').classList.remove('hidden')
+        : document.getElementById('anon-card').classList.add('hidden');
+
+      // Sections
+      cfg.showNum
+        ? document.getElementById('card-num').classList.remove('hidden')
+        : document.getElementById('card-num').classList.add('hidden');
+      cfg.showRec
+        ? document.getElementById('card-rec').classList.remove('hidden')
+        : document.getElementById('card-rec').classList.add('hidden');
+      cfg.showPlano
+        ? document.getElementById('bloco-plano').classList.remove('hidden')
+        : document.getElementById('bloco-plano').classList.add('hidden');
+
+      // Result block
+      const rb = document.getElementById('result-block');
+      cfg.showResult ? rb.classList.remove('hidden') : rb.classList.add('hidden');
+
+      // Auto-only elements
+      document.querySelectorAll('.auto-only').forEach(el => {
+        cfg.showAutoOnly ? el.classList.remove('hidden') : el.classList.add('hidden');
+      });
+
+      // Labels
+      document.getElementById('lbl-tecnico').textContent         = cfg.lblTecnico;
+      document.getElementById('lbl-colaboracao').textContent      = cfg.lblColaboracao;
+      document.getElementById('lbl-organizacao').textContent      = cfg.lblOrganizacao;
+      document.getElementById('lbl-executabilidade').textContent  = cfg.lblExecutabilidade;
+      document.getElementById('lbl-comercial').textContent        = cfg.lblComercial;
+      document.getElementById('lbl-brilho').textContent           = cfg.lblBrilho;
+      document.getElementById('desc-brilho').textContent          = cfg.descBrilho;
+      document.getElementById('lbl-destaque').textContent         = cfg.lblDestaque;
+      document.getElementById('lbl-dev').textContent              = cfg.lblDev;
+
+      // Reset scores when switching mode
+      updateResult();
+    }
+
+    function toggleAnon() {
+      const checked = document.getElementById('anon-check').checked;
+      document.getElementById('field-avaliador').classList.toggle('hidden', checked);
+    }
+
+    // ─── SCORES ───────────────────────────────────────────────────────
+    function setScore(key, val) {
+      scores[key] = val;
+      const grp = document.getElementById('sg-' + key);
+      if (grp) {
+        grp.querySelectorAll('.score-btn').forEach((btn, i) => {
+          // buttons start at 1, so index 0 = score 1
+          btn.className = 'score-btn' + ((i + 1) === val ? ' s' + Math.min(val, 5) : '');
+        });
+      }
+      updateResult();
+    }
+
+    function setTgl(group, val) {
+      toggles[group] = val;
+      const allOpts = {
+        'crm':          ['sim','parcial','nao'],
+        'trein':        ['sim','parcial','pouco','nao'],
+        'socio-desejo': ['sim','nao'],
+        'socio-sabe':   ['sim','nao'],
+      };
+      const opts = allOpts[group] || [];
+      opts.forEach(k => {
+        const el = document.getElementById(group + '-' + k);
+        if (el) el.className = 'tgl-btn' + (k === val ? ' t-' + k : '');
+      });
+    }
+
+    function setNPS(val) {
+      npsVal = val;
+      for (let i = 0; i <= 10; i++) {
+        const btn = document.getElementById('nps-' + i);
+        if (!btn) continue;
+        if (i === val) {
+          const color = val <= 6 ? '#E24B4A' : val <= 8 ? '#C9A820' : '#1D9E75';
+          btn.style.cssText = `background:${color};border-color:${color};color:#fff;min-width:38px;font-weight:600;`;
+        } else {
+          btn.style.cssText = 'background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15);color:#BEB998;min-width:38px;';
+        }
+      }
+    }
+
+    function setRec(val) {
+      recVal = val;
+      ['promocao','manutencao','desenvolvimento','desligamento'].forEach(k => {
+        document.getElementById('rec-' + k).className = 'rec-btn' + (k === val ? ' r-' + k : '');
+      });
+    }
+
+    function updateResult() {
+      const filled = qualKeys.filter(k => scores[k] !== undefined);
+      if (!filled.length) {
+        document.getElementById('r-score').textContent = '—';
+        document.getElementById('r-bar').style.width   = '0%';
+        document.getElementById('r-badge').innerHTML   = '<span style="font-size:13px;color:var(--z-muted)">Preencha as notas para ver o resultado</span>';
+        return;
+      }
+      const total   = filled.reduce((s, k) => s + scores[k], 0);
+      const maxScore = filled.length * 5;
+      const pct     = Math.round((total / 30) * 100);
+      document.getElementById('r-score').textContent = filled.length === 6 ? total : total + '*';
+      document.getElementById('r-bar').style.width   = Math.min(pct, 100) + '%';
+
+      if (filled.length < 6) {
+        document.getElementById('r-badge').innerHTML = '<span style="font-size:13px;color:var(--z-muted)">' + filled.length + '/6 critérios preenchidos</span>';
+        return;
+      }
+      const map = [
+        [90, 'excelente', 'Excelente'],
+        [75, 'superou',   'Superou'],
+        [60, 'atingiu',   'Atingiu'],
+        [40, 'parcial',   'Atingiu parcialmente'],
+        [ 0, 'nao',       'Não atingiu'],
+      ];
+      const [,cls,label] = map.find(([min]) => pct >= min);
+      document.getElementById('r-badge').innerHTML =
+        `<span class="classification-badge cl-${cls}">${label} · ${pct}%</span>`;
+    }
+
+    // ─── FORMAT ───────────────────────────────────────────────────────
+    function fmtBRL(el) {
+      const v = el.value.replace(/\D/g,'');
+      el.value = v ? (parseInt(v)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : '';
+    }
+    function fmtPct(el) { el.value = el.value.replace(/[^\d,\.]/g,''); }
+
+    // ─── SUBMIT ───────────────────────────────────────────────────────
+    async function submitForm() {
+      if (!mode) { showToast('Selecione o tipo de avaliação'); return; }
+      const nome = document.getElementById('f-nome').value.trim();
+      if (!nome) { showToast('Informe o nome do profissional avaliado'); return; }
+      const filled = qualKeys.filter(k => scores[k] !== undefined);
+      if (filled.length < 6) { showToast('Preencha todas as 6 notas qualitativas'); return; }
+
+      const btn = document.getElementById('btn-submit');
+      btn.disabled    = true;
+      btn.textContent = 'Enviando...';
+
+      const total = qualKeys.reduce((s,k) => s + (scores[k]??0), 0);
+      const pct   = Math.round((total / 30) * 100);
+
+      const payload = {
+        timestamp:        new Date().toISOString(),
+        tipo:             mode,
+        nome,
+        cargo:            document.getElementById('f-cargo').value.trim(),
+        avaliador:        document.getElementById('anon-check')?.checked ? 'Anônimo' : (document.getElementById('f-avaliador')?.value.trim() || ''),
+        tecnico:          scores['tecnico']         ?? '',
+        colaboracao:      scores['colaboracao']     ?? '',
+        organizacao:      scores['organizacao']     ?? '',
+        executabilidade:  scores['executabilidade'] ?? '',
+        comercial:        scores['comercial']       ?? '',
+        brilho:           scores['brilho']          ?? '',
+        esf_tecnico:      scores['esf-tecnico']     ?? '',
+        esf_organizacao:  scores['esf-organizacao'] ?? '',
+        esf_comercial:    scores['esf-comercial']   ?? '',
+        total,
+        pct,
+        aum:              document.getElementById('n-aum')?.value     || '',
+        crescaum:         document.getElementById('n-crescaum')?.value || '',
+        receita:          document.getElementById('n-receita')?.value  || '',
+        crescrec:         document.getElementById('n-crescrec')?.value || '',
+        novos:            document.getElementById('n-novos')?.value    || '',
+        perdas:           document.getElementById('n-perdas')?.value   || '',
+        crm:              toggles.crm              || '',
+        treinamentos:     toggles.trein            || '',
+        socio_desejo:     toggles['socio-desejo']  || '',
+        socio_sabe:       toggles['socio-sabe']    || '',
+        socio_caminho:    scores['socio-caminho']  ?? '',
+        nps:              npsVal !== null ? npsVal : '',
+        recomendacao:     recVal                   || '',
+        rec_just:         document.getElementById('rec-just')?.value   || '',
+        destaque:         document.getElementById('txt-destaque').value,
+        desenvolvimento:  document.getElementById('txt-dev').value,
+        plano:            document.getElementById('txt-plano')?.value  || '',
+        surpresa:         document.getElementById('txt-surpresa').value,
+      };
+
+      try {
+        if (APPS_SCRIPT_URL === 'SUA_URL_APPS_SCRIPT_AQUI') {
+          await new Promise(r => setTimeout(r, 1200));
+          showSuccess(payload);
+        } else {
+          await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          showSuccess(payload);
+        }
+      } catch(e) {
+        showToast('Erro ao enviar. Tente novamente.');
+        btn.disabled    = false;
+        btn.textContent = 'Enviar avaliação →';
+      }
+    }
+
+    function showSuccess(payload) {
+      const modeLabels = { auto: 'Autoavaliação', pares: 'Avaliação de Pares', gestor: 'Avaliação do Gestor' };
+      document.getElementById('form-container').style.display = 'none';
+      document.getElementById('success-screen').style.display = 'block';
+      document.getElementById('success-detail').innerHTML = `
+        <p>Profissional: <strong>${payload.nome}</strong></p>
+        <p>Tipo: <strong>${modeLabels[payload.tipo]}</strong></p>
+        <p>Pontuação qualitativa: <strong>${payload.total}/30 (${payload.pct}%)</strong></p>
+        <p style="margin-top:8px;font-size:12px;color:var(--z-muted);">Registrado em ${new Date().toLocaleString('pt-BR')}</p>
+      `;
+    }
+
+    // ─── RESET ────────────────────────────────────────────────────────
+    function resetForm() {
+      [...qualKeys, ...esforcoKeys, socioKey].forEach(key => {
+        delete scores[key];
+        const grp = document.getElementById('sg-' + key);
+        if (grp) grp.querySelectorAll('.score-btn').forEach(b => b.className = 'score-btn');
+      });
+      npsVal = null;
+      for (let i = 0; i <= 10; i++) {
+        const btn = document.getElementById('nps-' + i);
+        if (btn) btn.style.cssText = 'background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15);color:#BEB998;min-width:38px;';
+      }
+      Object.keys(toggles).forEach(k => toggles[k] = null);
+      recVal = null;
+      ['sim','parcial','nao'].forEach(k => { const e=document.getElementById('crm-'+k);         if(e) e.className='tgl-btn'; });
+      ['sim','parcial','pouco','nao'].forEach(k => { const e=document.getElementById('trein-'+k); if(e) e.className='tgl-btn'; });
+      ['sim','nao'].forEach(k => { const e=document.getElementById('socio-desejo-'+k); if(e) e.className='tgl-btn'; });
+      ['sim','nao'].forEach(k => { const e=document.getElementById('socio-sabe-'+k);  if(e) e.className='tgl-btn'; });
+      ['promocao','manutencao','desenvolvimento','desligamento'].forEach(k => { const e=document.getElementById('rec-'+k); if(e) e.className='rec-btn'; });
+      ['f-nome','f-cargo','f-avaliador','n-aum','n-crescaum','n-receita','n-crescrec','n-novos','n-perdas'].forEach(id => { const e=document.getElementById(id); if(e) e.value=''; });
+      document.querySelectorAll('textarea').forEach(t => t.value = '');
+      const ac = document.getElementById('anon-check');
+      if (ac) ac.checked = false;
+      updateResult();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetAll() {
+      resetForm();
+      mode = null;
+      ['auto','pares','gestor'].forEach(k => document.getElementById('card-'+k).className='mode-card');
+      document.getElementById('mode-badge-wrap').innerHTML = '';
+      document.getElementById('form-body').classList.add('hidden');
+      document.getElementById('form-container').style.display = 'block';
+      document.getElementById('success-screen').style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ─── TOAST ────────────────────────────────────────────────────────
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+</html>
